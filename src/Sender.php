@@ -27,6 +27,7 @@ use AppStoreLibrary\Responses\ConnectApi\SubscriptionResponse;
 use AppStoreLibrary\Responses\ConnectApi\SubscriptionsByGroupResponse;
 use AppStoreLibrary\Responses\ConnectApi\TerritoriesResponse;
 use AppStoreLibrary\Responses\ServerApi\NotificationHistoryResponse;
+use AppStoreLibrary\Responses\ServerApi\OrderLookupResponse;
 use AppStoreLibrary\Responses\ServerApi\StatusResponse;
 use AppStoreLibrary\Responses\ServerApi\TransactionInfoResponse;
 use Carbon\Carbon;
@@ -101,6 +102,27 @@ class Sender
                 api: AppStoreApi::AppStoreServer,
                 method: 'GET',
                 uri: "/inApps/v1/transactions/$transactionId",
+                afterRequest: $afterRequest,
+            ),
+        );
+    }
+
+    /**
+     * Get a customer’s in-app purchases from a receipt using the order ID.
+     * @link https://developer.apple.com/documentation/appstoreserverapi/look-up-order-id
+     *
+     * @param  string  $orderId  The order ID for in-app purchases that belong to the customer
+     * @param  Closure|null  $afterRequest
+     * @return OrderLookupResponse
+     * @throws AppStoreServerApiException
+     */
+    public function lookUpOrderId(string $orderId, ?Closure $afterRequest = null): OrderLookupResponse
+    {
+        return new OrderLookupResponse(
+            $this->request(
+                api: AppStoreApi::AppStoreServer,
+                method: 'GET',
+                uri: '/inApps/v1/lookup/' . rawurlencode($orderId),
                 afterRequest: $afterRequest,
             ),
         );
