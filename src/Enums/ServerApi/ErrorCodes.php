@@ -12,6 +12,8 @@ enum ErrorCodes: int
     case AccountNotFoundError = 4040001;
     /** An error that indicates the app wasn’t found. */
     case AppNotFoundError = 4040003;
+    /** An error that indicates a subscription isn’t eligible for a renewal date extension because the customer has access through an organization or group. */
+    case AssignedSubscriptionExtensionIneligibleError = 4030028;
     /** An error that indicates a subscription isn't directly eligible for a renewal date extension because the customer obtained it through Family Sharing. */
     case FamilySharedSubscriptionExtensionIneligibleError = 4030007;
     /** An error that indicates a general internal error. */
@@ -141,6 +143,7 @@ enum ErrorCodes: int
         return match ($this) {
             self::AccountNotFoundError => 'Account not found.',
             self::AppNotFoundError => 'App not found.',
+            self::AssignedSubscriptionExtensionIneligibleError => 'Subscriptions that customers access through an organization or group can\'t get a renewal date extension.',
             self::FamilySharedSubscriptionExtensionIneligibleError => 'Subscriptions that users obtain through Family Sharing can\'t get a renewal date extension directly.',
             self::GeneralInternalError => 'An unknown error occurred.',
             self::GeneralBadRequestError => 'Bad request.',

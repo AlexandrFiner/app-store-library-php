@@ -10,6 +10,7 @@ use AppStoreLibrary\Exceptions\AppStoreServerApiException;
 use AppStoreLibrary\Requests\ConsumptionRequest;
 use AppStoreLibrary\Requests\DownloadFinanceReportsRequest;
 use AppStoreLibrary\Requests\DownloadSalesAndTrendsReportsRequest;
+use AppStoreLibrary\Requests\ExtendRenewalDateRequest;
 use AppStoreLibrary\Requests\NotificationHistoryRequest;
 use AppStoreLibrary\Requests\SubscriptionAppStoreReviewScreenshotCreateRequest;
 use AppStoreLibrary\Requests\SubscriptionAppStoreReviewScreenshotUpdateRequest;
@@ -26,6 +27,7 @@ use AppStoreLibrary\Responses\ConnectApi\SubscriptionPricesResponse;
 use AppStoreLibrary\Responses\ConnectApi\SubscriptionResponse;
 use AppStoreLibrary\Responses\ConnectApi\SubscriptionsByGroupResponse;
 use AppStoreLibrary\Responses\ConnectApi\TerritoriesResponse;
+use AppStoreLibrary\Responses\ServerApi\ExtendRenewalDateResponse;
 use AppStoreLibrary\Responses\ServerApi\NotificationHistoryResponse;
 use AppStoreLibrary\Responses\ServerApi\OrderLookupResponse;
 use AppStoreLibrary\Responses\ServerApi\StatusResponse;
@@ -123,6 +125,34 @@ class Sender
                 api: AppStoreApi::AppStoreServer,
                 method: 'GET',
                 uri: '/inApps/v1/lookup/' . rawurlencode($orderId),
+                afterRequest: $afterRequest,
+            ),
+        );
+    }
+
+    /**
+     * Extend the renewal date of a customer’s active subscription using the original transaction identifier.
+     * @link https://developer.apple.com/documentation/appstoreserverapi/extend-a-subscription-renewal-date
+     *
+     * @param  string  $originalTransactionId  The original transaction identifier of the subscription
+     * @param  ExtendRenewalDateRequest  $request
+     * @param  Closure|null  $afterRequest
+     * @return ExtendRenewalDateResponse
+     * @throws AppStoreServerApiException
+     */
+    public function extendSubscriptionRenewalDate(
+        string $originalTransactionId,
+        ExtendRenewalDateRequest $request,
+        ?Closure $afterRequest = null,
+    ): ExtendRenewalDateResponse {
+        return new ExtendRenewalDateResponse(
+            $this->request(
+                api: AppStoreApi::AppStoreServer,
+                method: 'PUT',
+                uri: '/inApps/v1/subscriptions/extend/' . rawurlencode($originalTransactionId),
+                options: [
+                    RequestOptions::JSON => $request->toResponse(),
+                ],
                 afterRequest: $afterRequest,
             ),
         );
